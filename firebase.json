@@ -148,6 +148,16 @@
         "type": 301
       },
       {
+        "source": "/blog/what-makes-a-rochester-park-great",
+        "destination": "/blog/2012/what-makes-a-rochester-park-great/",
+        "type": 301
+      },
+      {
+        "source": "/wp-content/uploads/2012/04/Black-Creek-Park-Map.pdf",
+        "destination": "/monroe-county-parks/black-creek-park/Black-Creek-Park-Map.pdf",
+        "type": 301
+      },
+      {
         "source": "/about-rochester-parks",
         "destination": "/about/",
         "type": 301
