@@ -47,10 +47,7 @@ export interface ParkLink {
  * beats the city GIS layer.
  */
 export type AcresSource =
-  | 'official page'
-  | 'town plan'
-  | 'park database'
-  | 'city GIS layer';
+  'official page' | 'town plan' | 'park database' | 'city GIS layer';
 
 export type DayOfWeek =
   | 'Monday'
