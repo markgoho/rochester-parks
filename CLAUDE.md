@@ -10,6 +10,10 @@ A website for all the parks in Rochester NY. SvelteKit with `adapter-static`, bu
 
 `bun scripts/search-misses.ts <from YYYY-MM-DD> <to YYYY-MM-DD>` lists the search terms that found nothing in that date range, with their counts, most first. Needs `PIRSCH_CLIENT_ID` and `PIRSCH_CLIENT_SECRET` in a local `.env`, from a read-only Pirsch OAuth client (`scope_statistics: r`).
 
+## Changes on official pages
+
+`.github/workflows/official-pages.yml` runs `scripts/official-pages.ts` each month. It compares the text of every `sameAs` page with the text saved last time, and opens an issue labeled `needs-triage` that lists the changed pages and dead links. It never changes the site. The saved text is on the `official-pages` branch, which is not for merging.
+
 ## Agent skills
 
 ### Issue tracker

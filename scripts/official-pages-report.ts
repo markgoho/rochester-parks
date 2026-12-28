@@ -1,0 +1,228 @@
+/**
+ * The pure half of the monthly check of official pages (#76): turns a page
+ * into comparable text, sorts a response into "fine", "dead" or "not
+ * checked", and writes the report. No network and no file access, so it is
+ * tested with fixtures. `official-pages.ts` does the fetching.
+ */
+
+/** A Park or Trail page on this site that links to an official page. */
+export interface Source {
+  title: string;
+  path: string;
+}
+
+export interface ChangedPage {
+  url: string;
+  sources: Source[];
+  removed: string[];
+  added: string[];
+}
+
+export interface LinkProblem {
+  url: string;
+  sources: Source[];
+  reason: string;
+}
+
+export interface Report {
+  changed: ChangedPage[];
+  dead: LinkProblem[];
+  /** No answer we can trust: a refusal, a server error or a timeout. */
+  unchecked: LinkProblem[];
+}
+
+const SITE = 'https://rochesterparks.org';
+
+/** Lines shown for each side of one page's change. */
+const MAX_LINES = 12;
+const MAX_LINE_LENGTH = 240;
+/** GitHub refuses an issue body over 65,536 characters. */
+const MAX_BODY = 60_000;
+
+const NAMED_ENTITIES: Record<string, string> = {
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+  nbsp: ' ',
+  ndash: '–',
+  mdash: '—',
+  lsquo: '‘',
+  rsquo: '’',
+  ldquo: '“',
+  rdquo: '”',
+  hellip: '…',
+};
+
+function decodeEntities(text: string): string {
+  return text.replace(
+    /&(?:#x([\da-f]+)|#(\d+)|([a-z]+));/gi,
+    (entity, hex, decimal, name) => {
+      if (name) return NAMED_ENTITIES[name.toLowerCase()] ?? entity;
+      const code = hex ? parseInt(hex, 16) : Number(decimal);
+      return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : entity;
+    }
+  );
+}
+
+/** Parts that are not the page's own words, and that change by themselves. */
+const NOT_CONTENT =
+  'script, style, noscript, template, svg, iframe, nav, footer';
+
+const INLINE_TAG =
+  /<\/?(?:a|abbr|b|bdi|bdo|cite|code|em|font|i|kbd|mark|q|s|small|span|strong|sub|sup|time|u|wbr)(?:\s[^>]*)?>/gi;
+
+/**
+ * The words of a page, one block to a line. Only `<main>` when the page has
+ * one, so a new menu item or banner is not a change.
+ */
+export function pageText(html: string): string {
+  const kept = new HTMLRewriter()
+    .on(NOT_CONTENT, {
+      element(element) {
+        element.remove();
+      },
+    })
+    .transform(html)
+    .replace(/<!--[\s\S]*?-->/g, '');
+  const main = /<main[\s>][\s\S]*<\/main>/i.exec(kept)?.[0];
+  const body = main ?? /<body[\s>][\s\S]*/i.exec(kept)?.[0] ?? kept;
+  return decodeEntities(
+    body
+      .replace(/\s+/g, ' ')
+      .replace(INLINE_TAG, '')
+      .replace(/<[^>]*>/g, '\n')
+  )
+    .split('\n')
+    .map((line) => line.replace(/\s+/g, ' ').trim())
+    .filter(Boolean)
+    .join('\n');
+}
+
+/** The lines on one side only. A line that only moved is not a change. */
+export function changedLines(
+  before: string,
+  after: string
+): { removed: string[]; added: string[] } {
+  const was = before.split('\n');
+  const is = after.split('\n');
+  const wasSet = new Set(was);
+  const isSet = new Set(is);
+  return {
+    removed: was.filter((line) => !isSet.has(line)),
+    added: is.filter((line) => !wasSet.has(line)),
+  };
+}
+
+export type Outcome =
+  { state: 'fine' } | { state: 'dead' | 'unchecked'; reason: string };
+
+/**
+ * What a response says about the link. Only a clear "not here" is dead: many
+ * town sites refuse a script with a 403 while the page works for a reader.
+ */
+export function outcomeOf(
+  requested: string,
+  status: number,
+  finalUrl: string
+): Outcome {
+  if (status === 404 || status === 410) {
+    return { state: 'dead', reason: `HTTP ${status}` };
+  }
+  if (status < 200 || status >= 300) {
+    return { state: 'unchecked', reason: `HTTP ${status}` };
+  }
+  if (
+    new URL(finalUrl).pathname === '/' &&
+    new URL(requested).pathname !== '/'
+  ) {
+    return { state: 'dead', reason: "redirects to the site's front page" };
+  }
+  return { state: 'fine' };
+}
+
+/** A file name for a URL's saved text. The hash keeps two URLs apart. */
+export function snapshotName(url: string): string {
+  const { host, pathname, search } = new URL(url);
+  const slug = `${pathname}${search}`
+    .toLowerCase()
+    .replace(/[^a-z\d]+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 80);
+  const hash = Bun.hash(url).toString(16).slice(0, 8);
+  return `${host}/${slug || 'index'}-${hash}.txt`;
+}
+
+function sourceLinks(sources: Source[]): string {
+  return sources
+    .map(({ title, path }) => `[${title}](${SITE}${path})`)
+    .join(', ');
+}
+
+/** The other site's words go in a code block, so none of it is live Markdown. */
+function diffBlock({ removed, added }: ChangedPage): string {
+  const side = (sign: string, lines: string[]) => [
+    ...lines
+      .slice(0, MAX_LINES)
+      .map((line) => `${sign} ${line.slice(0, MAX_LINE_LENGTH)}`),
+    ...(lines.length > MAX_LINES
+      ? [`${sign} (${lines.length - MAX_LINES} more lines)`]
+      : []),
+  ];
+  const text = [...side('-', removed), ...side('+', added)]
+    .join('\n')
+    .replaceAll('```', "'''");
+  return `\`\`\`diff\n${text}\n\`\`\``;
+}
+
+function problemList(problems: LinkProblem[]): string {
+  return problems
+    .map(
+      ({ url, sources, reason }) =>
+        `- ${sourceLinks(sources)}: <${url}> (${reason})`
+    )
+    .join('\n');
+}
+
+/**
+ * The issue body, or `undefined` when there is nothing to act on. Links we
+ * could not check are listed, but do not open an issue by themselves.
+ */
+export function reportBody(report: Report): string | undefined {
+  const { changed, dead, unchecked } = report;
+  if (!changed.length && !dead.length) return undefined;
+
+  const parts = [
+    'The monthly check of official pages (#76) found differences. It changed nothing on the site.',
+  ];
+  if (dead.length) {
+    parts.push(`## Dead links (${dead.length})`, problemList(dead));
+  }
+  if (unchecked.length) {
+    parts.push(
+      `## Could not check (${unchecked.length})`,
+      'These sites refused the check or did not answer, so open the links by hand if you need to be sure.',
+      problemList(unchecked)
+    );
+  }
+  if (changed.length) {
+    parts.push(
+      `## Pages whose text changed (${changed.length})`,
+      'Compare each change with the facts in our front matter: hours, acres, address, amenities and Facilities.'
+    );
+    let length = parts.join('\n\n').length;
+    for (const [index, page] of changed.entries()) {
+      const section = `### ${sourceLinks(page.sources)}\n\n<${page.url}>\n\n${diffBlock(page)}`;
+      if (length + section.length > MAX_BODY) {
+        parts.push(
+          `${changed.length - index} more changed pages do not fit here. See the last commit on the \`official-pages\` branch.`
+        );
+        break;
+      }
+      parts.push(section);
+      length += section.length + 2;
+    }
+  }
+  return `${parts.join('\n\n')}\n`;
+}

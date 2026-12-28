@@ -1,0 +1,48 @@
+# Checks the official page of each Park and Trail once a month (#76), and
+# opens an issue when a page's text changed or a link is dead. It never
+# changes the site. The text of each page is kept on the `official-pages`
+# branch, so its history shows every change.
+name: Check the official pages
+'on':
+  schedule:
+    - cron: '0 11 1 * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: official-pages
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Get the text saved last time
+        run: |
+          if git fetch --depth=1 origin official-pages; then
+            git worktree add -B official-pages snapshots FETCH_HEAD
+          else
+            git worktree add --orphan -b official-pages snapshots
+          fi
+      - run: bun scripts/official-pages.ts snapshots report.md
+      # Before the snapshots are saved: if this fails, the next run finds the
+      # same changes again.
+      - name: Open the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if [ -f report.md ]; then
+            gh issue create --title "Official pages changed: $(date +'%B %Y')" --label needs-triage --body-file report.md
+          fi
+      - name: Save the text for next time
+        working-directory: snapshots
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git diff --cached --quiet || git commit -q -m "Official pages, $(date +%F)"
+          git push origin official-pages
