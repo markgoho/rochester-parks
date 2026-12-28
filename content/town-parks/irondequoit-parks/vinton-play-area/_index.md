@@ -8,5 +8,5 @@ geo:
   latitude: 43.199549
   longitude: -77.5621608
 sameAs:
-  - 'https://www.irondequoit.gov/Facilities/Facility/Details/Vinton-Road-12'
+  - 'https://www.irondequoit.gov/departments/recreation/parks_facilities.php'
 ---

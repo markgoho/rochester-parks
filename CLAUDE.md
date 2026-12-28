@@ -12,7 +12,7 @@ A website for all the parks in Rochester NY. SvelteKit with `adapter-static`, bu
 
 ## Changes on official pages
 
-`.github/workflows/official-pages.yml` runs `scripts/official-pages.ts` each month. It compares the text of every `sameAs` page with the text saved last time, and opens an issue labeled `needs-triage` that lists the changed pages and dead links. It never changes the site. The saved text is on the `official-pages` branch, which is not for merging.
+`.github/workflows/official-pages.yml` runs `scripts/official-pages.ts` each month. It compares the text of every `sameAs` page with the text saved last time, and opens an issue labeled `ready-for-agent` that lists the changed pages and the links that died since the last run. To work through one, follow its "What to do" steps. It never changes the site. The saved text is on the `official-pages` branch, which is not for merging.
 
 ## Agent skills
 

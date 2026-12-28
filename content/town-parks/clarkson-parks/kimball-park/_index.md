@@ -13,7 +13,6 @@ address:
 acres: 49.6
 sameAs:
   - 'https://townofclarksonny.gov/parks-rec/'
-  - 'http://swedenclarksonrec.recdesk.com//recdeskportal/SwedenClarksonRec/FacilityDetail/tabid/1830/default.aspx?FacilityID=52'
   - 'https://swedenclarksonrec.recdesk.com/Community/Facility/Detail?facilityId=52'
   - 'https://maps.google.com/?cid=281834560389989083'
   - 'https://westsidenewsny.com/news/2012-08-19/clarkson-park-lodge-renovated/'

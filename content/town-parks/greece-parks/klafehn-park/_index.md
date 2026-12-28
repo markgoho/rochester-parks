@@ -15,9 +15,9 @@ acres: 73.64
 sameAs:
   - 'https://www.greeceny.gov/files/Planning_/Development_Services/Master_Plan_Complete.pdf'
   - 'https://greeceny.gov/files/TOWN_OF_GREECE_TRAIL_MAP_JULY_2013.pdf'
-  - 'https://northgreecefd.com/stations/firemens-field-pavilion/'
+  - 'https://northgreecefiredepartmentinc.com/extra-curricular/pavilion/'
 ---
 
 Klafehn Park is 73.64 acres of town land at 3688 Latta Road, north of Latta Road and east of Manitou Road. The town's 2013 trail map shows nature trails here. The town's 2001 plan listed the park as undeveloped and said to wait to build fields and a pavilion until sewers reach the area.
 
-Next door, at 3666 Latta Road, the North Greece Fire District owns and runs Firemen's Field and its pavilion. The pavilion seats 150 inside, with 12 picnic tables outside in summer. Call (585) 392-7083 to rent it.
+Next door, at 3666 Latta Road, the North Greece Fire Department owns and runs Firemen's Field and its pavilion. The pavilion seats 150 inside, with 12 picnic tables outside in summer. To rent it, use the form on the [pavilion page](https://northgreecefiredepartmentinc.com/extra-curricular/pavilion/).

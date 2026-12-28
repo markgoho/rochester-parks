@@ -18,8 +18,7 @@ amenities:
   - Playground
   - Soccer Field
 sameAs:
-  - 'https://www.irondequoit.gov/Facilities/Facility/Details/McAvoy-Park-8'
-  - 'https://irondequoit.gov/174/Parks-Facilities'
+  - 'https://www.irondequoit.gov/departments/recreation/parks_facilities.php'
   - 'https://maps.google.com/?cid=9209065688898466528'
 ---
 

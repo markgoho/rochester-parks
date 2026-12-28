@@ -1,13 +1,16 @@
 /**
  * Fetches every official page that a Park or Trail links to in `sameAs`,
  * compares its text with the text saved last time, and writes a report of
- * the pages that changed and the links that are dead (#76). It never changes
+ * the pages that changed and the links that died since then (#76). The other
+ * links on those pages (reservations, Facility rental, the write-up) get a
+ * link check only. It never changes
  * the site: a person or an agent reads the report and decides.
  *
  *   bun scripts/official-pages.ts <snapshot folder> <report file>
  *
- * The snapshot folder holds one text file for each URL and is updated in
- * place. The report file is written only when there is something to act on.
+ * The snapshot folder holds one text file for each URL, and the links already
+ * reported as dead, and is updated in place. The report file is written only
+ * when there is something new to act on. Its first line is the issue title.
  * `.github/workflows/official-pages.yml` runs this each month and keeps the
  * snapshots on the `official-pages` branch.
  */
@@ -19,7 +22,9 @@ import {
   outcomeOf,
   pageText,
   reportBody,
+  reportTitle,
   snapshotName,
+  type LinkProblem,
   type Report,
   type Source,
 } from './official-pages-report';
@@ -32,8 +37,12 @@ if (!snapshotFolder || !reportFile) {
   process.exit(1);
 }
 
-/** Map pins, not official pages. */
-const SKIPPED_HOSTS = new Set(['maps.google.com', 'plus.google.com']);
+/** Map pins, not official pages, and copies that do not change. */
+const SKIPPED_HOSTS = new Set([
+  'maps.google.com',
+  'plus.google.com',
+  'web.archive.org',
+]);
 
 /** News sites: the link must work, but the page around the story changes daily. */
 const LINK_ONLY_HOSTS = new Set([
@@ -50,20 +59,43 @@ const TIMEOUT_MS = 30_000;
 /** Between two requests to one host. */
 const PAUSE_MS = 1_000;
 
-async function officialPages(): Promise<Map<string, Source[]>> {
-  const pages = new Map<string, Source[]>();
+const PAGE_TYPES = new Set(['park', 'trail', 'county-parks']);
+const MARKDOWN_LINK = /\]\((https?:\/\/[^)\s]+)\)/g;
+
+interface Link {
+  sources: Source[];
+  /** False when we only need to know that the link works. */
+  watchText: boolean;
+}
+
+async function outsideLinks(): Promise<Map<string, Link>> {
+  const links = new Map<string, Link>();
   for await (const file of new Bun.Glob('**/*.md').scan('content')) {
-    const { data } = matter(await readFile(join('content', file), 'utf8'));
-    if (data.type !== 'park' && data.type !== 'trail') continue;
+    const { data, content } = matter(
+      await readFile(join('content', file), 'utf8')
+    );
+    if (!PAGE_TYPES.has(data.type)) continue;
     const path = `/${file.replace(/(?:_?index)?\.md$/, '').replace(/\/?$/, '/')}`;
-    for (const url of (data.sameAs ?? []) as string[]) {
-      if (SKIPPED_HOSTS.has(new URL(url).host)) continue;
-      const sources = pages.get(url) ?? [];
-      sources.push({ title: data.title, path });
-      pages.set(url, sources);
+    const source = { title: data.title, path };
+    const add = (url: string | undefined, watchText: boolean) => {
+      if (!url) return;
+      const { host } = new URL(url);
+      if (SKIPPED_HOSTS.has(host)) return;
+      const link = links.get(url) ?? { sources: [], watchText: false };
+      if (!link.sources.some((known) => known.path === path)) {
+        link.sources.push(source);
+      }
+      link.watchText ||= watchText && !LINK_ONLY_HOSTS.has(host);
+      links.set(url, link);
+    };
+    for (const url of (data.sameAs ?? []) as string[]) add(url, true);
+    add(data.reservations?.url, false);
+    for (const facility of data.facilities ?? []) {
+      add(facility.rental?.url, false);
     }
+    for (const [, url] of content.matchAll(MARKDOWN_LINK)) add(url, false);
   }
-  return pages;
+  return links;
 }
 
 async function get(url: string): Promise<Response> {
@@ -110,7 +142,7 @@ async function savedText(file: string): Promise<string | undefined> {
 const report: Report = { changed: [], dead: [], unchecked: [] };
 let saved = 0;
 
-async function check(url: string, sources: Source[]): Promise<void> {
+async function check(url: string, { sources, watchText }: Link): Promise<void> {
   let text: string;
   try {
     const response = await getWithRetry(url);
@@ -119,10 +151,12 @@ async function check(url: string, sources: Source[]): Promise<void> {
       report[outcome.state].push({ url, sources, reason: outcome.reason });
       return;
     }
-    if (LINK_ONLY_HOSTS.has(new URL(url).host)) return;
+    if (!watchText) return;
     text = await textOf(response);
   } catch (error) {
-    const reason = error instanceof Error ? error.message : String(error);
+    // The first sentence; Bun adds advice about its own options after it.
+    const message = error instanceof Error ? error.message : String(error);
+    const reason = message.split('. ')[0];
     report.unchecked.push({ url, sources, reason });
     return;
   }
@@ -146,12 +180,12 @@ async function check(url: string, sources: Source[]): Promise<void> {
   saved++;
 }
 
-const pages = await officialPages();
-const byHost = Map.groupBy(pages, ([url]) => new URL(url).host);
+const links = await outsideLinks();
+const byHost = Map.groupBy(links, ([url]) => new URL(url).host);
 await Promise.all(
   [...byHost.values()].map(async (entries) => {
-    for (const [url, sources] of entries) {
-      await check(url, sources);
+    for (const [url, link] of entries) {
+      await check(url, link);
       await Bun.sleep(PAUSE_MS);
     }
   })
@@ -161,7 +195,7 @@ for (const list of Object.values(report) as { url: string }[][]) {
   list.sort((a, b) => a.url.localeCompare(b.url));
 }
 console.log(
-  `${pages.size} links: ${saved} saved, ${report.changed.length} changed, ${report.dead.length} dead, ${report.unchecked.length} not checked.`
+  `${links.size} links: ${saved} saved, ${report.changed.length} changed, ${report.dead.length} dead, ${report.unchecked.length} not checked.`
 );
 for (const state of ['dead', 'unchecked'] as const) {
   for (const { url, reason } of report[state]) {
@@ -175,5 +209,19 @@ if (saved === 0) {
   process.exit(1);
 }
 
+// A dead link is news once. It stays on this list while it is dead, or while
+// its site does not answer, so the next report leaves it out.
+const deadFile = join(snapshotFolder, 'dead-links.json');
+const known = new Set<string>(JSON.parse((await savedText(deadFile)) ?? '[]'));
+const urls = (problems: LinkProblem[]) => problems.map(({ url }) => url);
+const stillDead = [
+  ...urls(report.dead),
+  ...urls(report.unchecked).filter((url) => known.has(url)),
+].sort();
+await writeFile(deadFile, `${JSON.stringify(stillDead, null, 2)}\n`);
+report.dead = report.dead.filter(({ url }) => !known.has(url));
+
 const body = reportBody(report);
-if (body) await writeFile(reportFile, body);
+if (body) {
+  await writeFile(reportFile, `${reportTitle(report)}\n\n${body}`);
+}

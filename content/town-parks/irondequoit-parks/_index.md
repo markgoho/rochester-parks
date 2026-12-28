@@ -4,7 +4,7 @@ description: "Irondequoit's parks: Camp Eastman's lodges and spray park on Lake 
 type: 'park'
 reservations:
   name: 'Town of Irondequoit'
-  url: 'https://www.irondequoit.gov/174/Parks-Facilities'
+  url: 'https://www.irondequoit.gov/departments/recreation/parks_facilities.php'
 ---
 
-Irondequoit maintains a [list of parks on their website](https://www.irondequoit.gov/174/Parks-Facilities).
+Irondequoit maintains a [list of parks on their website](https://www.irondequoit.gov/departments/recreation/parks_facilities.php).

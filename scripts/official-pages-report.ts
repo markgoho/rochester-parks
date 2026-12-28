@@ -185,32 +185,60 @@ function problemList(problems: LinkProblem[]): string {
     .join('\n');
 }
 
+/** One line for each site: a site that refuses one page refuses them all. */
+function uncheckedSites(problems: LinkProblem[]): string {
+  const bySite = Map.groupBy(problems, ({ url }) => new URL(url).host);
+  return [...bySite]
+    .map(([host, links]) => {
+      const reasons = [...new Set(links.map(({ reason }) => reason))];
+      return `- ${host}: ${count(links.length, 'link')} (${reasons.join('; ')})`;
+    })
+    .join('\n');
+}
+
+function count(n: number, noun: string): string {
+  return `${n} ${noun}${n === 1 ? '' : 's'}`;
+}
+
+export function reportTitle({ changed, dead }: Report): string {
+  const parts = [
+    ...(dead.length ? [count(dead.length, 'dead link')] : []),
+    ...(changed.length ? [count(changed.length, 'changed page')] : []),
+  ];
+  return `Check our park pages against the official ones: ${parts.join(', ')}`;
+}
+
 /**
- * The issue body, or `undefined` when there is nothing to act on. Links we
+ * The issue body, or `undefined` when there is nothing to act on. Sites we
  * could not check are listed, but do not open an issue by themselves.
  */
 export function reportBody(report: Report): string | undefined {
   const { changed, dead, unchecked } = report;
   if (!changed.length && !dead.length) return undefined;
 
+  const steps = [
+    ...(dead.length
+      ? [
+          '**Dead links:** replace each one with the current official page, or remove it if there is none.',
+        ]
+      : []),
+    ...(changed.length
+      ? [
+          '**Changed pages:** compare each change with the facts on our page (hours, acres, address, amenities, Facilities) and correct ours where it is now wrong. Many changes are news or wording and need nothing.',
+        ]
+      : []),
+    'Close this issue.',
+  ];
   const parts = [
-    'The monthly check of official pages (#76) found differences. It changed nothing on the site.',
+    'The monthly check found new differences between our park pages and the official ones. It changed nothing on the site. An agent can do all of this.',
+    '## What to do',
+    steps.map((step, index) => `${index + 1}. ${step}`).join('\n'),
   ];
   if (dead.length) {
     parts.push(`## Dead links (${dead.length})`, problemList(dead));
   }
-  if (unchecked.length) {
-    parts.push(
-      `## Could not check (${unchecked.length})`,
-      'These sites refused the check or did not answer, so open the links by hand if you need to be sure.',
-      problemList(unchecked)
-    );
-  }
   if (changed.length) {
-    parts.push(
-      `## Pages whose text changed (${changed.length})`,
-      'Compare each change with the facts in our front matter: hours, acres, address, amenities and Facilities.'
-    );
+    parts.push(`## Changed pages (${changed.length})`);
     let length = parts.join('\n\n').length;
     for (const [index, page] of changed.entries()) {
       const section = `### ${sourceLinks(page.sources)}\n\n<${page.url}>\n\n${diffBlock(page)}`;
@@ -223,6 +251,13 @@ export function reportBody(report: Report): string | undefined {
       parts.push(section);
       length += section.length + 2;
     }
+  }
+  if (unchecked.length) {
+    parts.push(
+      '## For information: sites that refuse the check',
+      'These links may well work for a reader. Nothing to do here.',
+      uncheckedSites(unchecked)
+    );
   }
   return `${parts.join('\n\n')}\n`;
 }
