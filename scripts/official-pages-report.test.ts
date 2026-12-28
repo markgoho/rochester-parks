@@ -39,10 +39,13 @@ describe('changedLines', () => {
   });
 });
 
-test('pageText leaves out a download counter', () => {
+test('a download count that went up is not a change', () => {
   expect(
-    pageText('<main><p>Policy(.docx, 1.63 MB) - 4207 download(s)</p></main>')
-  ).toBe('Policy(.docx, 1.63 MB)');
+    changedLines(
+      'Policy(.docx, 1.63 MB) - 4207 download(s)',
+      'Policy(.docx, 1.63 MB) - 4213 download(s)'
+    )
+  ).toEqual({ removed: [], added: [] });
 });
 
 describe('outcomeOf', () => {

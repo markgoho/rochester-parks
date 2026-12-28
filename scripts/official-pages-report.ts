@@ -95,24 +95,24 @@ export function pageText(html: string): string {
       .replace(/<[^>]*>/g, '\n')
   )
     .split('\n')
-    .map((line) =>
-      line
-        .replace(/\s+/g, ' ')
-        // A counter beside a file goes up by itself.
-        .replace(/ - \d+ download\(s\)/, '')
-        .trim()
-    )
+    .map((line) => line.replace(/\s+/g, ' ').trim())
     .filter(Boolean)
     .join('\n');
 }
 
-/** The lines on one side only. A line that only moved is not a change. */
+/** A counter beside a file goes up by itself. */
+const DOWNLOAD_COUNT = / - \d+ download\(s\)/g;
+
+/**
+ * The lines on one side only. A line that only moved, or a download count
+ * that went up, is not a change.
+ */
 export function changedLines(
   before: string,
   after: string
 ): { removed: string[]; added: string[] } {
-  const was = before.split('\n');
-  const is = after.split('\n');
+  const was = before.replace(DOWNLOAD_COUNT, '').split('\n');
+  const is = after.replace(DOWNLOAD_COUNT, '').split('\n');
   const wasSet = new Set(was);
   const isSet = new Set(is);
   return {
