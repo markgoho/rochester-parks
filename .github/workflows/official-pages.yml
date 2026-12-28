@@ -1,5 +1,5 @@
 # Checks the official page of each Park and Trail once a month (#76), and
-# opens an issue when a page's text changed or a link is dead. It never
+# opens an issue when a page's text changed or a link died. It never
 # changes the site. The text of each page is kept on the `official-pages`
 # branch, so its history shows every change.
 name: Check the official pages
@@ -36,7 +36,8 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           if [ -f report.md ]; then
-            gh issue create --title "Official pages changed: $(date +'%B %Y')" --label needs-triage --body-file report.md
+            tail -n +3 report.md > body.md
+            gh issue create --title "$(head -n 1 report.md)" --label ready-for-agent --body-file body.md
           fi
       - name: Save the text for next time
         working-directory: snapshots

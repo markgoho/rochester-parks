@@ -8,5 +8,5 @@ geo:
   latitude: 43.17891
   longitude: -77.553388
 sameAs:
-  - 'https://www.irondequoit.gov/Facilities/Facility/Details/Pardee-Road-16'
+  - 'https://www.irondequoit.gov/departments/recreation/parks_facilities.php'
 ---

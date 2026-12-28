@@ -18,7 +18,7 @@ amenities:
   - Soccer Field
   - Trails
 sameAs:
-  - 'https://www.irondequoit.gov/Facilities/Facility/Details/Joshua-Park-9'
+  - 'https://www.irondequoit.gov/departments/recreation/parks_facilities.php'
   - 'https://maps.google.com/?cid=15975211993853895906'
 ---
 

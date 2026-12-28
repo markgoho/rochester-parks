@@ -15,7 +15,7 @@ amenities:
   - Playground
   - Swingset
 sameAs:
-  - 'https://www.irondequoit.gov/Facilities/Facility/Details/HeyerBayer-Memorial-Park-10'
+  - 'https://www.irondequoit.gov/departments/recreation/parks_facilities.php'
   - 'https://maps.google.com/?cid=9757336164699319517'
 geo:
   latitude: 43.2147746

@@ -5,7 +5,7 @@ type: 'park'
 amenities:
   - Playground
 sameAs:
-  - 'https://www.irondequoit.gov/Facilities/Facility/Details/Sadies-Place-17'
+  - 'https://www.irondequoit.gov/departments/recreation/parks_facilities.php'
 geo:
   latitude: 43.19249161
   longitude: -77.55909

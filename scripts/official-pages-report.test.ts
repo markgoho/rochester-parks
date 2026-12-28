@@ -5,6 +5,7 @@ import {
   outcomeOf,
   pageText,
   reportBody,
+  reportTitle,
   snapshotName,
 } from './official-pages-report';
 
@@ -73,6 +74,28 @@ describe('reportBody', () => {
         unchecked: [{ url: 'https://a.example/', sources, reason: 'HTTP 403' }],
       })
     ).toBeUndefined();
+  });
+
+  test('the title counts what there is to do', () => {
+    const problem = { url: 'https://a.example/x', sources, reason: 'HTTP 404' };
+    expect(
+      reportTitle({ changed: [], dead: [problem], unchecked: [problem] })
+    ).toBe('Check our park pages against the official ones: 1 dead link');
+  });
+
+  test('gives a site that refuses the check one line', () => {
+    const refused = ['a', 'b'].map((page) => ({
+      url: `https://town.example/${page}`,
+      sources,
+      reason: 'HTTP 403',
+    }));
+    const body = reportBody({
+      changed: [],
+      dead: [{ url: 'https://a.example/x', sources, reason: 'HTTP 404' }],
+      unchecked: refused,
+    });
+    expect(body).toContain('- town.example: 2 links (HTTP 403)');
+    expect(body).not.toContain('Changed pages');
   });
 
   test('another site cannot close the code block', () => {

@@ -14,7 +14,6 @@ acres: 39.25
 sameAs:
   - 'https://townofclarksonny.gov/parks-rec/'
   - 'https://townofclarksonny.gov/hafner-redesign/'
-  - 'http://swedenclarksonrec.recdesk.com/recdeskportal/SwedenClarksonRec/FacilityDetail/tabid/1830/default.aspx?FacilityID=42'
   - 'https://swedenclarksonrec.recdesk.com/Community/Facility/Detail?facilityId=42'
   - 'https://maps.google.com/?cid=13959137538529443439'
 ---

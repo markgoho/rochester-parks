@@ -9,9 +9,7 @@ amenities:
   - Spray Park
   - Trails
 sameAs:
-  - 'https://www.irondequoit.gov/Facilities/Facility/Details/Camp-Eastman-1'
-  - 'https://irondequoit.gov/174/Parks-Facilities'
-  - 'https://www.irondequoit.gov/198/Spray-Park'
+  - 'https://www.irondequoit.gov/departments/recreation/parks_facilities.php'
 geo:
   latitude: 43.238603
   longitude: -77.5806803
