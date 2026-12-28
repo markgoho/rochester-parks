@@ -1,0 +1,17 @@
+name: Temporary test of the official pages check
+'on':
+  push:
+    branches: [claude/project-thread-r317v6]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: git fetch --depth=1 origin official-pages && git worktree add --detach snapshots FETCH_HEAD
+      - run: bun scripts/official-pages.ts snapshots report.md
+      - run: cat report.md || true
