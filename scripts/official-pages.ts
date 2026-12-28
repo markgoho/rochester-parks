@@ -55,6 +55,15 @@ const LINK_ONLY_HOSTS = new Set([
   'www.wxxinews.org',
 ]);
 
+/**
+ * We send Bun's own `User-Agent`. The Greece and Hamlin sites drop the
+ * connection when a script's name starts with "Mozilla", and the PDFs on the
+ * Mendon site are refused with any name but Bun's. The Rush site is the other
+ * way round: it wants a name in the usual crawler form.
+ */
+const CRAWLER_NAME = 'Mozilla/5.0 (compatible; official-page-check/1.0)';
+const CRAWLER_NAME_HOSTS = new Set(['www.townofrush.com']);
+
 const TIMEOUT_MS = 30_000;
 /** Between two requests to one host. */
 const PAUSE_MS = 1_000;
@@ -99,13 +108,13 @@ async function outsideLinks(): Promise<Map<string, Link>> {
 }
 
 async function get(url: string): Promise<Response> {
-  return fetch(url, {
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-    headers: {
-      'User-Agent': 'Mozilla/5.0 (compatible; official-page-check/1.0)',
-      Accept: 'text/html,application/pdf;q=0.9,*/*;q=0.8',
-    },
-  });
+  const headers: Record<string, string> = {
+    Accept: 'text/html,application/pdf;q=0.9,*/*;q=0.8',
+  };
+  if (CRAWLER_NAME_HOSTS.has(new URL(url).host)) {
+    headers['User-Agent'] = CRAWLER_NAME;
+  }
+  return fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS), headers });
 }
 
 /** One retry, for a dropped connection or a server that was busy. */

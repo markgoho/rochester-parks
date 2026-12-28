@@ -39,6 +39,12 @@ describe('changedLines', () => {
   });
 });
 
+test('pageText leaves out a download counter', () => {
+  expect(
+    pageText('<main><p>Policy(.docx, 1.63 MB) - 4207 download(s)</p></main>')
+  ).toBe('Policy(.docx, 1.63 MB)');
+});
+
 describe('outcomeOf', () => {
   const url = 'https://town.example/parks/egypt';
   test('404 and 410 are dead', () => {
@@ -48,6 +54,9 @@ describe('outcomeOf', () => {
   test('a refusal or a server error is not dead', () => {
     expect(outcomeOf(url, 403, url).state).toBe('unchecked');
     expect(outcomeOf(url, 503, url).state).toBe('unchecked');
+  });
+  test('a "prove you are a browser" page is not the page', () => {
+    expect(outcomeOf(url, 202, url).state).toBe('unchecked');
   });
   test('a redirect to the front page is dead, another redirect is fine', () => {
     expect(outcomeOf(url, 200, 'https://town.example/').state).toBe('dead');

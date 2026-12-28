@@ -95,7 +95,13 @@ export function pageText(html: string): string {
       .replace(/<[^>]*>/g, '\n')
   )
     .split('\n')
-    .map((line) => line.replace(/\s+/g, ' ').trim())
+    .map((line) =>
+      line
+        .replace(/\s+/g, ' ')
+        // A counter beside a file goes up by itself.
+        .replace(/ - \d+ download\(s\)/, '')
+        .trim()
+    )
     .filter(Boolean)
     .join('\n');
 }
@@ -130,7 +136,8 @@ export function outcomeOf(
   if (status === 404 || status === 410) {
     return { state: 'dead', reason: `HTTP ${status}` };
   }
-  if (status < 200 || status >= 300) {
+  // 202 is a "prove you are a browser" page, not the page we asked for.
+  if (status < 200 || status >= 300 || status === 202) {
     return { state: 'unchecked', reason: `HTTP ${status}` };
   }
   if (
