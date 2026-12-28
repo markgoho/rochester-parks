@@ -45,7 +45,7 @@ There are two swing sets: one with a tire swing and another that has two big kid
 
 Somewhere around 90% of this park is composed athletic fields. Gates Town Park has four soccer fields and a baseball diamond. As you navigate through the virtual tour it is plain to see how well-kept the fields are. The park also hosts [Gates Youth Soccer League (GYSL)](https://www.gatessoccer.org/) games.
 
-If you’re a disc golf player, you’ll be very happy to know that there is a 9 hole course that follows the perimeter of the park. The Greater Rochester Disc Golf Club (GRDGC) has their own [info page on The Woodlands course](https://grdgc.org/courses/the-woodlands-at-gates-town-park/). It’s a fair bit more comprehensive that what we were able to ascertain, so here’s the direct link to the info page.
+If you’re a disc golf player, you’ll be very happy to know that there is a 9 hole course that follows the perimeter of the park. The Professional Disc Golf Association has an [info page on The Woodlands course](https://www.pdga.com/course-directory/course/woodlands-disc-golf-course-gates-town-park). It’s a fair bit more comprehensive than what we were able to ascertain.
 
 ![Gates Town Park pond and dock](PhotomatixResults01-14-of-22-e1405176539102.jpg)
 
