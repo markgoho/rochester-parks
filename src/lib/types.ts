@@ -52,9 +52,14 @@ export interface ParkLink {
 
 /**
  * Which source set a Park's `acres` figure, in ADR-0003's priority order:
- * the official page beats the park database, which beats the city GIS layer.
+ * the official page beats a town plan, which beats the park database, which
+ * beats the city GIS layer.
  */
-export type AcresSource = 'official page' | 'park database' | 'city GIS layer';
+export type AcresSource =
+  | 'official page'
+  | 'town plan'
+  | 'park database'
+  | 'city GIS layer';
 
 export type DayOfWeek =
   | 'Monday'

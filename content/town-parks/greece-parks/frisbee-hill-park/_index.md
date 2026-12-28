@@ -1,13 +1,14 @@
 ---
 title: 'Frisbee Hill Park'
-description: 'A 36.76-acre park in Greece on a capped landfill, with a sledding hill, a winter skating pond, a playground, picnic areas and restrooms.'
+description: 'A roughly 90-acre park in Greece on a capped landfill, with a sledding hill, a winter skating pond, a playground, picnic areas and restrooms.'
 type: 'park'
 address:
   streetAddress: '141 Frisbee Hill Road'
   addressLocality: 'Rochester'
   addressRegion: 'NY'
   addressCountry: 'US'
-acres: 36.76
+acres: 90
+acresSource: 'official page'
 amenities:
   - Barbecue
   - Bathroom

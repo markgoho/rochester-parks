@@ -1,11 +1,12 @@
 ---
 title: 'Spring Lake Park'
-description: 'A 39.16-acre park in Perinton on Irondequoit Creek with fishing, trails, a playground, a softball field and a trail to Channing Philbrick Park.'
+description: 'A 40.5-acre park in Perinton on Irondequoit Creek with fishing, trails, a playground, a softball field and a trail to Channing Philbrick Park.'
 type: 'park'
 geo:
   latitude: 43.1177009
   longitude: -77.4770092
-acres: 39.16
+acres: 40.5
+acresSource: 'town plan'
 amenities:
   - Barbecue
   - Baseball Diamond

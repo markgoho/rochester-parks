@@ -1,6 +1,6 @@
 ---
 title: 'Egypt Park'
-description: 'A 15.31-acre park in Perinton with a playground, a shelter, a multi-use field, grills and picnic tables, linked to the RS&E Trolley Trail.'
+description: 'A 16.3-acre park in Perinton with a playground, a shelter, a multi-use field, grills and picnic tables, linked to the RS&E Trolley Trail.'
 type: 'park'
 geo:
   latitude: 43.063189
@@ -10,7 +10,8 @@ address:
   addressLocality: 'Fairport'
   addressRegion: 'NY'
   addressCountry: 'US'
-acres: 15.31
+acres: 16.3
+acresSource: 'town plan'
 amenities:
   - Barbecue
   - Bathroom

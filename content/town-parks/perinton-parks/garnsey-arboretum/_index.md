@@ -1,6 +1,6 @@
 ---
 title: 'Garnsey Road Arboretum'
-description: 'A 26.67-acre wooded park in Perinton off Garnsey Road with hiking trails, a plant collection, birdwatching and a multi-use field.'
+description: 'A 26.4-acre wooded park in Perinton off Garnsey Road with hiking trails, a plant collection, birdwatching and a multi-use field.'
 type: 'park'
 geo:
   latitude: 43.0585639
@@ -10,7 +10,8 @@ address:
   addressLocality: 'Fairport'
   addressRegion: 'NY'
   addressCountry: 'US'
-acres: 26.67
+acres: 26.4
+acresSource: 'town plan'
 amenities:
   - Garden
   - Open Field
