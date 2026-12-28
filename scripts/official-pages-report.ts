@@ -100,13 +100,19 @@ export function pageText(html: string): string {
     .join('\n');
 }
 
-/** The lines on one side only. A line that only moved is not a change. */
+/** A counter beside a file goes up by itself. */
+const DOWNLOAD_COUNT = / - \d+ download\(s\)/g;
+
+/**
+ * The lines on one side only. A line that only moved, or a download count
+ * that went up, is not a change.
+ */
 export function changedLines(
   before: string,
   after: string
 ): { removed: string[]; added: string[] } {
-  const was = before.split('\n');
-  const is = after.split('\n');
+  const was = before.replace(DOWNLOAD_COUNT, '').split('\n');
+  const is = after.replace(DOWNLOAD_COUNT, '').split('\n');
   const wasSet = new Set(was);
   const isSet = new Set(is);
   return {
@@ -130,7 +136,8 @@ export function outcomeOf(
   if (status === 404 || status === 410) {
     return { state: 'dead', reason: `HTTP ${status}` };
   }
-  if (status < 200 || status >= 300) {
+  // 202 is a "prove you are a browser" page, not the page we asked for.
+  if (status < 200 || status >= 300 || status === 202) {
     return { state: 'unchecked', reason: `HTTP ${status}` };
   }
   if (
