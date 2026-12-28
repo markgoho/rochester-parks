@@ -16,7 +16,6 @@ import { shareCardSlug } from '#lib/site.js';
 import { PARK_OUTLINES } from '#lib/park-outlines.js';
 import { outlinePaths } from '#lib/park-shapes.js';
 import { SITE_TITLE, absUrl } from '#lib/site.js';
-import { FACILITIES_TOPIC, topicsOf } from '#lib/topics.js';
 import type {
   ChildLink,
   CommentWithReplies,
@@ -706,10 +705,6 @@ function pageWithoutOutlines(url: string): Page | undefined {
           park,
           hours: parkHours(park),
           neighbours: neighboursOf(node),
-          topics: topicsOf(
-            node.html,
-            park.facilities?.length ? [FACILITIES_TOPIC] : []
-          ),
         }
       : {}),
     // No `neighbours` here, deliberately: ParkSingle.svelte's paging nav
@@ -719,10 +714,6 @@ function pageWithoutOutlines(url: string): Page | undefined {
       ? {
           trail: trailMeta,
           hours: parkHours(trailMeta),
-          topics: topicsOf(
-            node.html,
-            trailMeta.facilities?.length ? [FACILITIES_TOPIC] : []
-          ),
         }
       : {}),
     ...(parkOutline ? { outline: outlinePaths(parkOutline) } : {}),
