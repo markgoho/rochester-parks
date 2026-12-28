@@ -12,15 +12,6 @@ export interface PageLink {
 }
 
 /**
- * One `h2` topic heading on a Park page, listed in its page navigation
- * (ADR-0007). `id` matches the heading's `id`, so the link is `#{id}`.
- */
-export interface Topic {
-  id: string;
-  title: string;
-}
-
-/**
  * What the site can honestly say about a park, derived from its own content.
  * Nothing here is authored by hand; all three flags follow from the markdown.
  */
@@ -52,9 +43,11 @@ export interface ParkLink {
 
 /**
  * Which source set a Park's `acres` figure, in ADR-0003's priority order:
- * the official page beats the park database, which beats the city GIS layer.
+ * the official page beats a town plan, which beats the park database, which
+ * beats the city GIS layer.
  */
-export type AcresSource = 'official page' | 'park database' | 'city GIS layer';
+export type AcresSource =
+  'official page' | 'town plan' | 'park database' | 'city GIS layer';
 
 export type DayOfWeek =
   | 'Monday'
@@ -395,11 +388,6 @@ export interface Page extends PageLink {
   summary?: SiteSummary;
   /** The parks either side of this one in its section, by title. */
   neighbours?: { previous?: PageLink; next?: PageLink };
-  /**
-   * Present on Park and Trail pages: the page navigation's topics, already
-   * reduced to `[]` unless there are two or more (ADR-0007).
-   */
-  topics?: Topic[];
   /**
    * Present on the pages that take Comments: Park pages, Trail pages and Blog
    * posts (#212). Absent everywhere else, so no other page shows the area.

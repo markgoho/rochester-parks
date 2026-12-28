@@ -1,6 +1,6 @@
 ---
 title: 'Potter Park'
-description: "A 9.58-acre Village of Fairport park run by Perinton, with ball fields, courts, a playground, a community garden and the Lion's Den teen center."
+description: "A 10-acre Village of Fairport park run by Perinton, with ball fields, courts, a playground, a community garden and the Lion's Den teen center."
 type: 'park'
 geo:
   latitude: 43.096658
@@ -10,7 +10,8 @@ address:
   addressLocality: 'Fairport'
   addressRegion: 'NY'
   addressCountry: 'US'
-acres: 9.58
+acres: 10
+acresSource: 'town plan'
 amenities:
   - Baseball Diamond
   - Basketball Court
