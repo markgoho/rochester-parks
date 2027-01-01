@@ -100,19 +100,38 @@ export function pageText(html: string): string {
     .join('\n');
 }
 
-/** A counter beside a file goes up by itself. */
-const DOWNLOAD_COUNT = / - \d+ download\(s\)/g;
-
 /**
- * The lines on one side only. A line that only moved, or a download count
- * that went up, is not a change.
+ * Parts of a page that change by themselves and say nothing about the park.
+ * They are left out of the comparison only; the saved text keeps them. A
+ * block whose start or end line is not there is compared as usual.
  */
+const NOISE: RegExp[] = [
+  // A counter beside a file.
+  / - \d+ download\(s\)/g,
+  // The year in a copyright line.
+  /(?<=(?:©|&copy;)(?: Copyright)? )\d{4}\b/gi,
+  // MyRec: the bookings of a shelter or cabin.
+  /^Event\nTeams\nDate\nTime\n[\s\S]*?^View All Facilities$/gm,
+  // State parks: coming events, and a changing choice of other parks.
+  /^Upcoming Events at .*\n[\s\S]*?^View all events$/gm,
+  /^Nearby Properties\n[\s\S]*?(?=^Support the Places You Love$)/gm,
+  // RecDesk: the number of programs for each age group, in the menu.
+  /^\d+ (?:Adult|Community|Senior|Tot|Youth)$/gm,
+];
+
+function comparedLines(text: string): string[] {
+  return NOISE.reduce((rest, noise) => rest.replace(noise, ''), text)
+    .split('\n')
+    .filter(Boolean);
+}
+
+/** The lines on one side only. A line that only moved is not a change. */
 export function changedLines(
   before: string,
   after: string
 ): { removed: string[]; added: string[] } {
-  const was = before.replace(DOWNLOAD_COUNT, '').split('\n');
-  const is = after.replace(DOWNLOAD_COUNT, '').split('\n');
+  const was = comparedLines(before);
+  const is = comparedLines(after);
   const wasSet = new Set(was);
   const isSet = new Set(is);
   return {

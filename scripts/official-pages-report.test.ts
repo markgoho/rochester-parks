@@ -48,6 +48,62 @@ test('a download count that went up is not a change', () => {
   ).toEqual({ removed: [], added: [] });
 });
 
+describe('parts that change by themselves are not a change', () => {
+  const same = { removed: [], added: [] };
+
+  test('the year in a copyright line', () => {
+    expect(
+      changedLines(
+        'Website of the County &copy; Copyright 2026\n© 2026 Town',
+        'Website of the County &copy; Copyright 2027\n© 2027 Town'
+      )
+    ).toEqual(same);
+  });
+
+  test('shelter bookings, but the park facts above them still count', () => {
+    const page = (acres: number, booking: string) =>
+      `A ${acres}-acre park\nEvent\nTeams\nDate\nTime\n${booking}\n09:00 AM - 09:30 PM\nView All Facilities`;
+    expect(
+      changedLines(page(14, 'Party\nMay 1'), page(14, 'Shower\nMay 9'))
+    ).toEqual(same);
+    expect(
+      changedLines(page(14, 'Party\nMay 1'), page(15, 'Shower\nMay 9'))
+    ).toEqual({ removed: ['A 14-acre park'], added: ['A 15-acre park'] });
+  });
+
+  test('state park events and nearby parks, but not the text around them', () => {
+    const page = (event: string, nearby: string, fee: string) =>
+      `Upcoming Events at Hamlin Beach State Park\n${event}\nView all events\nGet Involved\n${fee}\nNearby Properties\n${nearby}\nSupport the Places You Love`;
+    expect(
+      changedLines(
+        page('Hike', 'Letchworth', '$7'),
+        page('Walk', 'Darien', '$7')
+      )
+    ).toEqual(same);
+    expect(
+      changedLines(
+        page('Hike', 'Letchworth', '$7'),
+        page('Walk', 'Darien', '$8')
+      )
+    ).toEqual({ removed: ['$7'], added: ['$8'] });
+  });
+
+  test('a block with no end line is compared as usual', () => {
+    expect(
+      changedLines('Nearby Properties\nA', 'Nearby Properties\nB')
+    ).toEqual({ removed: ['A'], added: ['B'] });
+  });
+
+  test('program counts in a menu', () => {
+    expect(changedLines('13 Adult\n39 Youth', '24 Adult\n36 Youth')).toEqual(
+      same
+    );
+    expect(changedLines('4 soccer fields', '5 soccer fields').added).toEqual([
+      '5 soccer fields',
+    ]);
+  });
+});
+
 describe('outcomeOf', () => {
   const url = 'https://town.example/parks/egypt';
   test('404 and 410 are dead', () => {
